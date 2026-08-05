@@ -2,25 +2,26 @@ namespace ChessGame
 {
     public partial class Form1 : Form
     {
-        private Board _board;
+        private Game _game;
         private int? _selectedRow;
         private int? _selectedColumn;
 
-        public Form1(Board board)
+        public Form1(Game game)
         {
-            _board = board;
+            _game = game;
             InitializeComponent();
             CreateBoard();
             RenderPieces();
         }
 
+
         private void RenderPieces()
         {
-            for (int row = 0; row < _board.Squares.GetLength(0); row++)
+            for (int row = 0; row < _game.Board.Squares.GetLength(0); row++)
             {
-                for (int col = 0; col < _board.Squares.GetLength(1); col++)
+                for (int col = 0; col < _game.Board.Squares.GetLength(1); col++)
                 {
-                    Square square = _board.Squares[row, col];
+                    Square square = _game.Board.Squares[row, col];
                     Button button = (Button)tableLayoutPanel1.GetControlFromPosition(col, row);
                     if (square.OccupyingPiece != null)
                     {
@@ -114,14 +115,21 @@ namespace ChessGame
 
             if (_selectedRow == null || _selectedColumn == null)
             {
-                if (_board.Squares[row, col].OccupyingPiece == null)
+                if (_game.Board.Squares[row, col].OccupyingPiece == null)
                 {
                     return;
                 }
+
+                if (_game.Board.GetPiece(row, col).Color != _game.CurrentTurn)
+                {
+                    return;
+                }
+
                 _selectedRow = row;
                 _selectedColumn = col;
                 clickedButton.FlatAppearance.BorderSize = 3;
                 clickedButton.FlatAppearance.BorderColor = Color.Red;
+              
                 return;
             }
 
@@ -129,10 +137,10 @@ namespace ChessGame
             int fromCol = _selectedColumn.Value;
 
             ChessPiece? selectedPiece =
-                _board.Squares[fromRow, fromCol].OccupyingPiece;
+                _game.Board.Squares[fromRow, fromCol].OccupyingPiece;
 
             ChessPiece? clickedPiece =
-                _board.Squares[row, col].OccupyingPiece;
+                _game.Board.Squares[row, col].OccupyingPiece;
 
             // Clicking another piece of the same colour:
             // switch selection
@@ -154,7 +162,7 @@ namespace ChessGame
                 return;
             }
 
-            if (_board.MovePiece(fromRow, fromCol, row, col))
+            if (_game.MovePiece(fromRow, fromCol, row, col))
             { 
                 RenderPieces();
                 
