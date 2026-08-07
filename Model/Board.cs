@@ -54,17 +54,20 @@ public class Board : IBoard
         return Squares[row, col].OccupyingPiece;
     }
 
-    public bool MovePiece(int fromRow, int fromCol, int toRow, int toCol)
+    public Square GetKingLocation(PieceColor color)
     {
-        ChessPiece? movingPiece = GetPiece(fromRow, fromCol);
-        bool validMove = movingPiece.CanMove(this, fromRow, fromCol, toRow, toCol);
-        if (validMove)
+        for (int row = 0; row < Squares.GetLength(0); row++)
         {
-            Squares[toRow, toCol].OccupyingPiece = movingPiece;
-            Squares[fromRow, fromCol].OccupyingPiece = null;
-            return true;
+            for (int col = 0; col < Squares.GetLength(1); col++)
+            {
+                ChessPiece? piece = Squares[row, col].OccupyingPiece;
+                if (piece is King && piece.Color == color)
+                {
+                    return Squares[row, col];
+                }
+            }
         }
-        return false;
+        throw new InvalidOperationException("King not found");
     }
 }
 
