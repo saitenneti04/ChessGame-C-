@@ -5,11 +5,24 @@ namespace ChessGame
         private Game _game;
         private int? _selectedRow;
         private int? _selectedColumn;
+        private Label _checkStatusLabel;
 
         public Form1(Game game)
         {
             _game = game;
             InitializeComponent();
+            ClientSize = new Size(512, 552);
+            tableLayoutPanel1.Dock = DockStyle.None;
+            tableLayoutPanel1.Size = new Size(512, 512);
+            tableLayoutPanel1.Location = new Point(0, 0);
+            _checkStatusLabel = new Label();
+            _checkStatusLabel.Location = new Point(0, 512);
+            _checkStatusLabel.Size = new Size(512, 40);
+            _checkStatusLabel.AutoSize = false;
+            _checkStatusLabel.Text = "";
+            _checkStatusLabel.Font = new Font("Arial", 16);
+            _checkStatusLabel.TextAlign = ContentAlignment.MiddleCenter;
+            Controls.Add(_checkStatusLabel);
             CreateBoard();
             RenderPieces();
         }
@@ -165,13 +178,29 @@ namespace ChessGame
             if (_game.MovePiece(fromRow, fromCol, row, col))
             { 
                 RenderPieces();
-                
+                UpdateGameStatus();
                 Button previousButton = (Button)tableLayoutPanel1.GetControlFromPosition(fromCol, fromRow);
                 previousButton.FlatAppearance.BorderSize = 0;
                 _selectedRow = null;
                 _selectedColumn = null;
             }
 
+        }
+
+        private void UpdateGameStatus()
+        {
+            if (_game.IsInCheck(_game.CurrentTurn))
+            {
+                if (_game.IsCheckmate(_game.CurrentTurn))
+                { _checkStatusLabel.Text = $"CHECKMATE! {_game.CurrentTurn}  has lost!"; }
+                else
+                { _checkStatusLabel.Text = $"{_game.CurrentTurn} is in check!"; }
+                
+            }
+            else
+            {
+                _checkStatusLabel.Text = "";
+            }
         }
         private void Form1_Load(object sender, EventArgs e)
         {

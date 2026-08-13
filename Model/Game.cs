@@ -58,4 +58,46 @@ public class Game
         }
         return false;
     }
+    public bool IsCheckmate(PieceColor color)
+    { 
+        for (int row = 0; row < Board.Squares.GetLength(0); row++)
+        {
+            for (int col = 0; col < Board.Squares.GetLength(1); col++)
+            {
+                ChessPiece? piece = Board.Squares[row, col].OccupyingPiece;
+                if (piece != null && piece.Color == color)
+                {
+                    // Check if any move by this piece results in escaping check
+                    for (int toRow = 0; toRow < Board.Squares.GetLength(0); toRow++)
+                    {
+                        for (int toCol = 0; toCol < Board.Squares.GetLength(1); toCol++)
+                        {
+                            ChessPiece? capturedPiece = Board.Squares[toRow, toCol].OccupyingPiece;
+                            if (capturedPiece != null && capturedPiece.Color == color) { continue; }
+                            if (toCol == col && toRow == row || Board.GetPiece(toRow, toCol) != null && Board.GetPiece(toRow, toCol).Type == PieceType.King  ) { continue; }
+
+                            if (piece.CanMove(Board, row, col, toRow, toCol))
+                            {
+                                // Temporarily make the move
+                                Board.Squares[toRow, toCol].OccupyingPiece = piece;
+                                Board.Squares[row, col].OccupyingPiece = null;
+
+                                bool isInCheck = IsInCheck(color);
+
+                                // Undo the move
+                                Board.Squares[row, col].OccupyingPiece = piece;
+                                Board.Squares[toRow, toCol].OccupyingPiece = capturedPiece;
+
+                                if (!isInCheck)
+                                {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
 }
